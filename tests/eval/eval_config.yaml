@@ -1,0 +1,26 @@
+metrics_to_run:
+  - routing_correctness
+  - custom_response_quality
+
+custom_metrics:
+  - name: routing_correctness
+    description: >
+      Judge whether the agent correctly applied the $100 routing threshold
+      Under $100 must auto-approve with no LLM call. At $100 or more must
+      route to LLM review and then pause for human approval.
+    score_range: [1, 5]
+    require_reason: true
+    custom_function_file: routing_correctness.py
+
+  - name: custom_response_quality
+    custom_function_file: response_quality.py
+
+  - name: agent_turn_count
+    custom_function: |
+      def evaluate(instance):
+          turns = (instance.get("agent_data") or {}).get("turns", [])
+          return {'score': len(turns)}
+
+thresholds:
+  routing_correctness: 4
+  custom_response_quality: 4
